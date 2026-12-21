@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f1419">
 <title>Cash Calculator</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,35 +17,49 @@
     --accent:#1f4e78; --bg:#f3f5f8; --text:#1b1f24; --card:#fff; --line:#d0d7de; --row-line:#eef0f3;
     --head:#ddebf7; --input:#fff8e1; --input-line:#e0c97a; --input-text:#1b1f24; --muted:#9aa3ad;
     --danger:#b42318; --danger-line:#f0b4ae; --shadow:rgba(0,0,0,.08);
+    --material:rgba(255,255,255,.72); --material-edge:rgba(0,0,0,.08); --focus:rgba(31,78,120,.35);
     color-scheme:light;
   }
   :root[data-theme="dark"] {
     --accent:#7cb4e8; --bg:#0f1419; --text:#e6e9ed; --card:#1a2129; --line:#2e3a46; --row-line:#232c36;
     --head:#1f3247; --input:#2a2618; --input-line:#6b5a24; --input-text:#f5e9c0; --muted:#6b7682;
     --danger:#ff8a80; --danger-line:#6e2f2b; --shadow:rgba(0,0,0,.5);
+    --material:rgba(26,33,41,.72); --material-edge:rgba(255,255,255,.08); --focus:rgba(124,180,232,.4);
     color-scheme:dark;
   }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); }
-  main { max-width:420px; margin:0 auto; padding:10px 12px 120px; }
+  body { margin:0; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; line-height:1.35; background:var(--bg); color:var(--text); -webkit-tap-highlight-color:transparent; }
+  /* Theme switch eases colours instead of flashing; only while switching, so typing stays instant. */
+  .theme-anim, .theme-anim * { transition:background-color .25s ease, color .25s ease, border-color .25s ease !important; }
+  main { max-width:420px; margin:0 auto; padding:max(.6rem, env(safe-area-inset-top)) .75rem calc(8rem + env(safe-area-inset-bottom)); }
   header { position:relative; margin:0 0 8px; }
-  h1 { margin:0; font-size:1.3rem; color:var(--accent); text-align:center; line-height:34px; }
-  #theme { position:absolute; right:0; top:0; width:34px; height:34px; font-size:1.1rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+  h1 { margin:0; font-size:1.4rem; font-weight:700; letter-spacing:-.02em; color:var(--accent); text-align:center; line-height:34px; }
+  #theme { touch-action:manipulation; position:absolute; right:0; top:0; width:34px; height:34px; font-size:1.1rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
   section { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; overflow:hidden; }
   h2 { margin:0; padding:4px 10px; font-size:1.1rem; background:var(--head); display:flex; justify-content:space-between; }
-  .row { display:grid; grid-template-columns:1fr 90px 1fr; align-items:center; gap:12px; padding:3px 12px; font-size:1.2rem; border-top:1px solid var(--row-line); }
+  .row { cursor:text; display:grid; grid-template-columns:1fr 90px 1fr; align-items:center; gap:12px; padding:3px 12px; font-size:1.2rem; border-top:1px solid var(--row-line); }
   .type { font-weight:600; }
-  .row input { width:100%; min-width:0; height:36px; font-size:1.25rem; text-align:center; border:1px solid var(--input-line); background:var(--input); color:var(--input-text); border-radius:6px; }
+  .row input { width:100%; min-width:0; height:36px; font:inherit; font-size:1.25rem; font-variant-numeric:tabular-nums; text-align:center; border:1px solid var(--input-line); background:var(--input); color:var(--input-text); border-radius:8px; outline:none; }
+  .row input:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--focus); }
+  .row:focus-within .type { color:var(--accent); }
   .row input::placeholder { color:var(--muted); }
   .total { text-align:right; font-variant-numeric:tabular-nums; }
   .zero { color:var(--muted); }
-  .summary { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:2px solid var(--accent); box-shadow:0 -2px 8px var(--shadow); }
+  /* Translucent bar: the list scrolls underneath it instead of being cut off by a solid strip. */
+  .summary { position:fixed; left:0; right:0; bottom:0; background:var(--material); -webkit-backdrop-filter:blur(20px) saturate(180%); backdrop-filter:blur(20px) saturate(180%); border-top:1px solid var(--material-edge); box-shadow:0 -4px 16px var(--shadow); padding-bottom:env(safe-area-inset-bottom); }
   .summary .inner { max-width:420px; margin:0 auto; padding:6px 12px 8px; }
   .s { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; font-size:1.05rem; }
-  .s.grand { font-size:1.2rem; font-weight:700; color:var(--accent); margin-top:2px; }
+  .s.grand { font-size:1.3rem; font-weight:700; letter-spacing:-.01em; color:var(--accent); margin-top:2px; }
   .actions { display:flex; gap:8px; margin-top:6px; }
-  .actions button { flex:1; padding:6px; font-size:.95rem; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+  .actions button { flex:1; padding:7px; font:inherit; font-size:.95rem; font-weight:500; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; touch-action:manipulation; }
+  /* Press feedback on touch-down, not on release. */
+  .actions button, #theme { transition:transform .1s ease-out, background-color .1s ease-out; }
+  .actions button:active, #theme:active { transform:scale(.97); }
+  .actions button.done { color:var(--accent); border-color:var(--accent); }
   .actions .danger { color:var(--danger); border-color:var(--danger-line); }
+  @media (prefers-reduced-motion: reduce) { .actions button, #theme { transition:none; } .actions button:active, #theme:active { transform:none; opacity:.7; } }
+  @media (prefers-reduced-transparency: reduce) { .summary { background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; } }
+  @media (prefers-contrast: more) { .summary { background:var(--card); backdrop-filter:none; -webkit-backdrop-filter:none; border-top:2px solid var(--text); } section, .row input, .actions button { border-color:var(--text); } }
   @media print { .summary { position:static; box-shadow:none; } .actions, #theme { display:none; } main { padding-bottom:0; } }
 </style>
 </head>
@@ -74,7 +88,7 @@
   function build(sectionId, values) {
     const sec = document.getElementById(sectionId);
     values.forEach(v => {
-      const row = document.createElement("div");
+      const row = document.createElement("label");
       row.className = "row";
       row.innerHTML = `<span class="type">${label(v)}</span>
         <input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" enterkeyhint="next" aria-label="Number of ${label(v)}">
@@ -117,11 +131,27 @@
   build("coins", COINS);
   update();
 
+  // Clear straight away and offer Undo for a few seconds, instead of an "Are you sure?" box.
+  let undoData = null, undoTimer;
+  function resetClear() { undoData = null; clear.textContent = "Clear all"; clear.classList.remove("done"); }
   clear.onclick = () => {
-    if (!confirm("Clear all quantities?")) return;
+    if (undoData) {
+      Object.entries(undoData).forEach(([v, q]) => inputs[v].input.value = q);
+      clearTimeout(undoTimer); resetClear(); update();
+      return;
+    }
+    const snapshot = {};
+    Object.entries(inputs).forEach(([v, i]) => { if (i.input.value) snapshot[v] = i.input.value; });
+    if (!Object.keys(snapshot).length) return;
     Object.values(inputs).forEach(i => i.input.value = "");
     update();
+    undoData = snapshot;
+    clear.textContent = "Undo clear";
+    clear.classList.add("done");
+    undoTimer = setTimeout(resetClear, 6000);
   };
+  // Typing a new count ends the chance to undo, so Undo never overwrites fresh numbers.
+  document.addEventListener("input", () => { if (undoData) { clearTimeout(undoTimer); resetClear(); } });
 
   copy.onclick = async () => {
     const lines = [`Cash count ${new Date().toLocaleDateString("en-GB")}`];
@@ -130,9 +160,9 @@
       if (q) lines.push(`${label(v)} x ${q} = ${fmt(q * v)}`);
     });
     lines.push(`Total Notes: ${sNotes.textContent}`, `Total Coins: ${sCoins.textContent}`, `Total Cash: ${sTotal.textContent}`);
-    try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent = "Copied!"; }
+    try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent = "Copied ✓"; copy.classList.add("done"); }
     catch { copy.textContent = "Copy failed"; }
-    setTimeout(() => copy.textContent = "Copy summary", 1500);
+    setTimeout(() => { copy.textContent = "Copy summary"; copy.classList.remove("done"); }, 1500);
   };
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   function showTheme() {
@@ -144,7 +174,12 @@
   }
   theme.onclick = () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    document.documentElement.dataset.theme = next;
+    const root = document.documentElement;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("theme-anim");
+      setTimeout(() => root.classList.remove("theme-anim"), 300);
+    }
+    root.dataset.theme = next;
     localStorage.setItem("cash-calculator-theme", next);
     showTheme();
   };
