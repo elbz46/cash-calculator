@@ -10,3 +10,13 @@ Type how many of each note and coin you have, and it works out each line's total
 - **Copy summary** copies the breakdown; **Clear all** starts a new count, with a few seconds to **Undo**
 
 To open it: switch on GitHub Pages (Settings → Pages → Deploy from a branch → `main`, `/ (root)`).
+
+## Install as an app
+
+It's a PWA, so it can be installed and works offline once opened.
+
+- **iPhone (Safari):** Share → **Add to Home Screen**
+- **Android (Chrome):** menu → **Install app**
+- **Computer (Chrome / Edge):** install icon at the right of the address bar
+
+After changing any file, bump `VERSION` in `sw.js` so installed copies pick up the update.
