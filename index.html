@@ -3,37 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1f4e78">
+<meta name="theme-color" content="#0f1419">
 <title>Cash Calculator</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Cash Calc">
+<script>
+  // Apply the saved theme before the page draws, so it never flashes the wrong colours. Dark is the default.
+  document.documentElement.dataset.theme = localStorage.getItem("cash-calculator-theme") || "dark";
+</script>
 <style>
-  :root { --blue:#1f4e78; --line:#d0d7de; --input:#fff8e1; --green:#e8f5e9; }
+  :root {
+    --accent:#1f4e78; --bg:#f3f5f8; --text:#1b1f24; --card:#fff; --line:#d0d7de; --row-line:#eef0f3;
+    --head:#ddebf7; --input:#fff8e1; --input-line:#e0c97a; --input-text:#1b1f24; --muted:#9aa3ad;
+    --danger:#b42318; --danger-line:#f0b4ae; --shadow:rgba(0,0,0,.08);
+    color-scheme:light;
+  }
+  :root[data-theme="dark"] {
+    --accent:#7cb4e8; --bg:#0f1419; --text:#e6e9ed; --card:#1a2129; --line:#2e3a46; --row-line:#232c36;
+    --head:#1f3247; --input:#2a2618; --input-line:#6b5a24; --input-text:#f5e9c0; --muted:#6b7682;
+    --danger:#ff8a80; --danger-line:#6e2f2b; --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; background:#f3f5f8; color:#1b1f24; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); }
   main { max-width:420px; margin:0 auto; padding:10px 12px 120px; }
-  h1 { margin:0 0 8px; font-size:1.3rem; color:var(--blue); text-align:center; }
-  section { background:#fff; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; overflow:hidden; }
-  h2 { margin:0; padding:4px 10px; font-size:1.1rem; background:#ddebf7; display:flex; justify-content:space-between; }
-  .row { display:grid; grid-template-columns:1fr 90px 1fr; align-items:center; gap:12px; padding:3px 12px; font-size:1.2rem; border-top:1px solid #eef0f3; }
+  header { position:relative; margin:0 0 8px; }
+  h1 { margin:0; font-size:1.3rem; color:var(--accent); text-align:center; line-height:34px; }
+  #theme { position:absolute; right:0; top:0; width:34px; height:34px; font-size:1.1rem; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--text); cursor:pointer; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+  h2 { margin:0; padding:4px 10px; font-size:1.1rem; background:var(--head); display:flex; justify-content:space-between; }
+  .row { display:grid; grid-template-columns:1fr 90px 1fr; align-items:center; gap:12px; padding:3px 12px; font-size:1.2rem; border-top:1px solid var(--row-line); }
   .type { font-weight:600; }
-  .row input { width:100%; min-width:0; height:36px; font-size:1.25rem; text-align:center; border:1px solid #e0c97a; background:var(--input); border-radius:6px; }
+  .row input { width:100%; min-width:0; height:36px; font-size:1.25rem; text-align:center; border:1px solid var(--input-line); background:var(--input); color:var(--input-text); border-radius:6px; }
+  .row input::placeholder { color:var(--muted); }
   .total { text-align:right; font-variant-numeric:tabular-nums; }
-  .zero { color:#9aa3ad; }
-  .summary { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:2px solid var(--blue); box-shadow:0 -2px 8px rgba(0,0,0,.08); }
+  .zero { color:var(--muted); }
+  .summary { position:fixed; left:0; right:0; bottom:0; background:var(--card); border-top:2px solid var(--accent); box-shadow:0 -2px 8px var(--shadow); }
   .summary .inner { max-width:420px; margin:0 auto; padding:6px 12px 8px; }
   .s { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; font-size:1.05rem; }
-  .s.grand { font-size:1.2rem; font-weight:700; color:var(--blue); margin-top:2px; }
+  .s.grand { font-size:1.2rem; font-weight:700; color:var(--accent); margin-top:2px; }
   .actions { display:flex; gap:8px; margin-top:6px; }
-  .actions button { flex:1; padding:6px; font-size:.95rem; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
-  .actions .danger { color:#b42318; border-color:#f0b4ae; }
-  @media print { .summary { position:static; box-shadow:none; } .actions { display:none; } main { padding-bottom:0; } }
+  .actions button { flex:1; padding:6px; font-size:.95rem; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--text); cursor:pointer; }
+  .actions .danger { color:var(--danger); border-color:var(--danger-line); }
+  @media print { .summary { position:static; box-shadow:none; } .actions, #theme { display:none; } main { padding-bottom:0; } }
 </style>
 </head>
 <body>
 <main>
-  <h1>Cash Calculator</h1>
+  <header><h1>Cash Calculator</h1><button id="theme" type="button"></button></header>
   <section id="notes"><h2><span>Notes</span><span id="notesTotal">£0.00</span></h2></section>
   <section id="coins"><h2><span>Coins</span><span id="coinsTotal">£0.00</span></h2></section>
 </main>
@@ -116,6 +134,21 @@
     catch { copy.textContent = "Copy failed"; }
     setTimeout(() => copy.textContent = "Copy summary", 1500);
   };
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  function showTheme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    theme.textContent = dark ? "☀️" : "🌙";
+    theme.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    theme.title = theme.getAttribute("aria-label");
+    themeMeta.content = dark ? "#0f1419" : "#1f4e78";
+  }
+  theme.onclick = () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("cash-calculator-theme", next);
+    showTheme();
+  };
+  showTheme();
 </script>
 </body>
 </html>
