@@ -9,37 +9,30 @@
   :root { --blue:#1f4e78; --line:#d0d7de; --input:#fff8e1; --green:#e8f5e9; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; background:#f3f5f8; color:#1b1f24; }
-  main { max-width:480px; margin:0 auto; padding:16px 16px 150px; }
-  h1 { margin:0 0 12px; font-size:1.5rem; color:var(--blue); text-align:center; }
-  .date { display:flex; gap:8px; align-items:center; justify-content:center; margin-bottom:14px; }
-  .date input { font-size:1rem; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
-  section { background:#fff; border:1px solid var(--line); border-radius:10px; margin-bottom:14px; overflow:hidden; }
-  h2 { margin:0; padding:8px 12px; font-size:1rem; background:#ddebf7; display:flex; justify-content:space-between; }
-  .row { display:grid; grid-template-columns:72px 1fr 96px; align-items:center; gap:8px; padding:6px 12px; border-top:1px solid #eef0f3; }
+  main { max-width:420px; margin:0 auto; padding:10px 12px 120px; }
+  h1 { margin:0 0 8px; font-size:1.3rem; color:var(--blue); text-align:center; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+  h2 { margin:0; padding:4px 10px; font-size:.95rem; background:#ddebf7; display:flex; justify-content:space-between; }
+  .row { display:grid; grid-template-columns:60px 1fr 100px; align-items:center; gap:8px; padding:2px 10px; border-top:1px solid #eef0f3; }
   .type { font-weight:600; }
-  .qty { display:flex; align-items:center; gap:4px; }
-  .qty button { width:36px; height:40px; font-size:1.25rem; border:1px solid var(--line); background:#fff; border-radius:6px; color:var(--blue); cursor:pointer; touch-action:manipulation; }
-  .qty input { width:100%; min-width:0; height:40px; font-size:1.15rem; text-align:center; border:1px solid #e0c97a; background:var(--input); border-radius:6px; }
+  .row input { width:100%; min-width:0; height:30px; font-size:1.05rem; text-align:center; border:1px solid #e0c97a; background:var(--input); border-radius:6px; }
   .total { text-align:right; font-variant-numeric:tabular-nums; }
   .zero { color:#9aa3ad; }
   .summary { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:2px solid var(--blue); box-shadow:0 -2px 8px rgba(0,0,0,.08); }
-  .summary .inner { max-width:480px; margin:0 auto; padding:10px 16px 14px; }
+  .summary .inner { max-width:420px; margin:0 auto; padding:6px 12px 8px; }
   .s { display:flex; justify-content:space-between; font-variant-numeric:tabular-nums; }
-  .s.grand { font-size:1.35rem; font-weight:700; color:var(--blue); margin-top:4px; }
-  .actions { display:flex; gap:8px; margin-top:8px; }
-  .actions button { flex:1; padding:9px; font-size:.95rem; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  .s.grand { font-size:1.2rem; font-weight:700; color:var(--blue); margin-top:2px; }
+  .actions { display:flex; gap:8px; margin-top:6px; }
+  .actions button { flex:1; padding:6px; font-size:.95rem; border-radius:6px; border:1px solid var(--line); background:#fff; cursor:pointer; }
   .actions .danger { color:#b42318; border-color:#f0b4ae; }
-  .note { font-size:.8rem; color:#57606a; text-align:center; }
-  @media print { .summary { position:static; box-shadow:none; } .qty button, .actions, .note { display:none; } main { padding-bottom:0; } }
+  @media print { .summary { position:static; box-shadow:none; } .actions { display:none; } main { padding-bottom:0; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Cash Calculator</h1>
-  <div class="date"><label for="date">Date</label><input type="date" id="date"></div>
   <section id="notes"><h2><span>Notes</span><span id="notesTotal">£0.00</span></h2></section>
   <section id="coins"><h2><span>Coins</span><span id="coinsTotal">£0.00</span></h2></section>
-  <p class="note">Your count is saved on this device only, so it's still there if you close the page.</p>
 </main>
 <div class="summary"><div class="inner">
   <div class="s"><span>Total Notes</span><span id="sNotes">£0.00</span></div>
@@ -63,17 +56,18 @@
       const row = document.createElement("div");
       row.className = "row";
       row.innerHTML = `<span class="type">${label(v)}</span>
-        <span class="qty"><button type="button" aria-label="One fewer ${label(v)}">−</button>
-        <input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" aria-label="Number of ${label(v)}">
-        <button type="button" aria-label="One more ${label(v)}">+</button></span>
+        <input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="0" enterkeyhint="next" aria-label="Number of ${label(v)}">
         <span class="total zero">£0.00</span>`;
-      const [minus, plus] = row.querySelectorAll("button");
       const input = row.querySelector("input");
       input.value = saved[v] || "";
       input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, ""); update(); });
       input.addEventListener("focus", () => input.select());
-      minus.onclick = () => { input.value = Math.max(0, (+input.value || 0) - 1) || ""; update(); };
-      plus.onclick = () => { input.value = (+input.value || 0) + 1; update(); };
+      input.addEventListener("keydown", e => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        const all = [...document.querySelectorAll(".row input")];
+        (all[all.indexOf(input) + 1] || input).focus();
+      });
       inputs[v] = { input, total: row.querySelector(".total") };
       sec.appendChild(row);
     });
@@ -93,26 +87,23 @@
     notesTotal.textContent = sNotes.textContent = fmt(n);
     coinsTotal.textContent = sCoins.textContent = fmt(c);
     sTotal.textContent = fmt(n + c);
-    const data = { date: date.value };
+    const data = {};
     [...NOTES, ...COINS].forEach(v => { if (inputs[v].input.value) data[v] = inputs[v].input.value; });
     localStorage.setItem(KEY, JSON.stringify(data));
   }
 
   build("notes", NOTES);
   build("coins", COINS);
-  date.value = saved.date || new Date().toISOString().slice(0, 10);
-  date.addEventListener("change", update);
   update();
 
   clear.onclick = () => {
     if (!confirm("Clear all quantities?")) return;
     Object.values(inputs).forEach(i => i.input.value = "");
-    date.value = new Date().toISOString().slice(0, 10);
     update();
   };
 
   copy.onclick = async () => {
-    const lines = [`Cash count ${date.value ? new Date(date.value).toLocaleDateString("en-GB") : ""}`];
+    const lines = [`Cash count ${new Date().toLocaleDateString("en-GB")}`];
     [...NOTES, ...COINS].forEach(v => {
       const q = +inputs[v].input.value || 0;
       if (q) lines.push(`${label(v)} x ${q} = ${fmt(q * v)}`);
