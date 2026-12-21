@@ -1,6 +1,6 @@
 // Offline support for Cash Calculator.
 // Bump VERSION whenever a file below changes, so phones pick up the new copy.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `cash-calculator-${VERSION}`;
 const FILES = [
   "./",

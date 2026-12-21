@@ -2,7 +2,7 @@
   "name": "Cash Calculator",
   "short_name": "Cash Calc",
   "description": "Count notes and coins and get the totals for a cash deposit book.",
-  "id": "./",
+  "id": "/cash-calculator/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
