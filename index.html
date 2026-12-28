@@ -51,7 +51,7 @@
 
   main {
     max-width:30rem; margin:0 auto;
-    padding:max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(9.5rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+    padding:max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) calc(11rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
   }
 
   /* Large title, left-aligned like an iOS navigation bar */
@@ -104,7 +104,8 @@
   .grand { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; }
   .grand span:first-child { font-size:1.0625rem; font-weight:600; }
   #sTotal { font-size:1.75rem; font-weight:700; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
-  .split { display:flex; gap:1rem; justify-content:flex-end; font-size:.9375rem; color:var(--label-2); font-variant-numeric:tabular-nums; margin:.125rem 0 .625rem; }
+  .split { display:flex; flex-wrap:wrap; gap:.125rem .75rem; justify-content:flex-end; font-size:.875rem; color:var(--label-2); font-variant-numeric:tabular-nums; margin:.125rem 0 .625rem; }
+  @media (max-width: 380px) { .split { font-size:.8125rem; gap:.125rem .5rem; } }
   .actions { display:grid; grid-template-columns:1fr 1fr; gap:.625rem; }
   .btn {
     min-height:44px; border:0; border-radius:999px; font:inherit; font-weight:600; cursor:pointer;
@@ -119,10 +120,11 @@
   /* Wide layout: coins and notes side by side */
   @media (min-width: 900px) {
     main { max-width:52rem; }
-    /* Coins (the longer list) on the left; the totals card fills the space under Notes. */
-    .groups { display:grid; grid-template-columns:1fr 1fr; grid-template-areas:"coins notes" "coins bar"; column-gap:1.5rem; align-items:start; }
+    /* Coins (the longer list) on the left; Notes, S&I Notes and the totals card on the right. */
+    .groups { display:grid; grid-template-columns:1fr 1fr; grid-template-rows:auto auto 1fr; grid-template-areas:"coins notes" "coins si" "coins bar"; column-gap:1.5rem; align-items:start; }
     .group-coins { grid-area:coins; }
     .group-notes { grid-area:notes; }
+    .group-si { grid-area:si; }
     .bar { grid-area:bar; position:static; transform:none; width:auto; margin-top:0; }
     main { padding-bottom:2rem; }
   }
@@ -141,43 +143,42 @@
   }
   .print-date { display:none; }
 
-  /* Printing: always solid black on white paper, whichever appearance is on screen. */
+  /* Printing: the app's own look (light appearance, rounded panels, grey quantity boxes),
+     with every piece of text solid black, whichever appearance is on screen. */
   @media print {
-    @page { size:A4 portrait; margin:15mm; }
+    @page { size:A4 portrait; margin:14mm; }
     :root, :root[data-theme="dark"] {
       --label:#000; --label-2:#000; --placeholder:#000; --accent-text:#000;
-      --bg-grouped:#fff; --bg-cell:#fff; --separator:#000; --fill-2:transparent;
+      --bg-grouped:#fff; --bg-cell:#fff; --separator:#d1d1d6; --fill-2:#ececf0;
       color-scheme:light;
     }
+    * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html, body { background:#fff !important; color:#000 !important; }
-    body { font-size:12pt; line-height:1.25; -webkit-font-smoothing:auto; }
+    body { font-size:11.5pt; -webkit-font-smoothing:auto; }
     main { max-width:none !important; padding:0 !important; }
-    header { display:block; margin:0 0 10pt; padding-bottom:6pt; border-bottom:2px solid #000; }
-    h1 { font-size:20pt; }
-    .print-date { display:block; margin:2pt 0 0; font-size:11pt; }
+    header { display:block; margin:0 0 12px; }
+    h1 { font-size:24pt; }
+    .print-date { display:block; margin:2px 0 0; font-size:10.5pt; }
     .icon-btn, .actions { display:none !important; }
 
     .groups { display:block !important; }
-    .group { margin:0 0 10pt; break-inside:avoid; }
-    .group-head { color:#000; font-weight:700; font-size:11pt; padding:0 0 3pt; letter-spacing:.04em; }
-    .cells { border:1px solid #000; border-radius:0; }
-    .row { min-height:0; padding:3pt 8pt; grid-template-columns:1fr 1fr 1fr; }
-    .row + .row::before { left:0; height:0; border-top:.5pt solid #000; background:none; }
+    .group { margin:0 0 12px; break-inside:avoid; }
+    .group-head { color:#000; font-weight:600; padding:0 14px 4px; font-size:9.5pt; }
+    .cells { border:1px solid #c6c6c8; border-radius:12px; }
+    .row { min-height:28px; padding:0 14px; }
     .row input {
-      height:auto; padding:0; background:none !important; box-shadow:none !important;
-      color:#000; -webkit-text-fill-color:#000; font-size:12pt;
+      height:22px; border-radius:7px; background:var(--fill-2) !important; box-shadow:none !important;
+      color:#000; -webkit-text-fill-color:#000;
     }
     .row:focus-within .type, .type, .total, .total.zero { color:#000; }
 
     .bar {
       position:static !important; transform:none !important; width:auto !important;
-      margin:0; padding:8pt; border:2px solid #000; border-radius:0;
+      margin:4px 0 0; padding:12px 14px; border:1px solid #c6c6c8; border-radius:18px;
       background:#fff !important; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
       break-inside:avoid;
     }
-    .grand span:first-child { font-size:14pt; font-weight:700; }
-    #sTotal { font-size:18pt; }
-    .split { color:#000; font-size:11pt; margin:2pt 0 0; }
+    .split { color:#000; margin:2px 0 0; }
   }
 </style>
 </head>
@@ -197,9 +198,13 @@
       <div class="group-head"><span id="notesHead">Notes</span><span class="sub" id="notesTotal">£0.00</span></div>
       <div class="cells" id="notes"></div>
     </section>
+    <section class="group group-si" aria-labelledby="siHead">
+      <div class="group-head"><span id="siHead">S&amp;I Notes</span><span class="sub" id="siTotal">£0.00</span></div>
+      <div class="cells" id="si"></div>
+    </section>
     <div class="bar" role="region" aria-label="Totals">
       <div class="grand"><span>Total Cash</span><span id="sTotal" aria-live="polite">£0.00</span></div>
-      <div class="split"><span>Coins <span id="sCoins">£0.00</span></span><span>Notes <span id="sNotes">£0.00</span></span></div>
+      <div class="split"><span>Coins <span id="sCoins">£0.00</span></span><span>Notes <span id="sNotes">£0.00</span></span><span>S&amp;I <span id="sSi">£0.00</span></span></div>
       <div class="actions">
         <button id="copy" class="btn btn-primary" type="button">Copy Summary</button>
         <button id="clear" class="btn btn-destructive" type="button">Clear All</button>
@@ -210,25 +215,30 @@
 
 <script>
   // Values in pence so totals never pick up rounding errors.
-  const NOTES = [5000, 2000, 1000, 500];
-  const COINS = [200, 100, 50, 20, 10, 5, 2, 1];
+  // Each row has its own save key; coins and England notes keep their old keys so saved counts carry over.
+  const GROUPS = [
+    { id: "coins", name: "Coins",    kind: "coins", prefix: "",   values: [200, 100, 50, 20, 10, 5, 2, 1] },
+    { id: "notes", name: "Notes",    kind: "notes", prefix: "",   values: [5000, 2000, 1000, 500] },
+    { id: "si",    name: "S&I Notes", kind: "S&I notes", prefix: "si", values: [10000, 5000, 2000, 1000, 500] }
+  ];
   const KEY = "cash-calculator-v1";
   const fmt = p => "£" + (p / 100).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const label = p => p >= 100 ? "£" + p / 100 : p + "p";
   const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
-  const inputs = {};
+  const inputs = {};          // save key -> { input, total, value, group }
 
-  function build(containerId, values) {
-    const box = document.getElementById(containerId);
-    values.forEach(v => {
+  function build(g) {
+    const box = document.getElementById(g.id);
+    g.values.forEach(v => {
+      const key = g.prefix + v;
       const row = document.createElement("label");
       row.className = "row";
       row.innerHTML = `<span class="type">${label(v)}</span>
         <input type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="0" enterkeyhint="next">
         <span class="total zero">£0.00</span>`;
       const input = row.querySelector("input");
-      input.setAttribute("aria-label", `Number of ${label(v)} ${v >= 500 ? "notes" : "coins"}`);
-      input.value = saved[v] || "";
+      input.setAttribute("aria-label", g.prefix ? `Number of S&I ${label(v)} notes` : `Number of ${label(v)} ${g.kind}`);
+      input.value = saved[key] || "";
       input.addEventListener("input", () => { input.value = input.value.replace(/\D/g, ""); update(); });
       input.addEventListener("focus", () => input.select());
       input.addEventListener("keydown", e => {
@@ -238,27 +248,29 @@
         const next = all[all.indexOf(input) + 1];
         next ? next.focus() : input.blur();
       });
-      inputs[v] = { input, total: row.querySelector(".total") };
+      inputs[key] = { input, total: row.querySelector(".total"), value: v, group: g };
       box.appendChild(row);
     });
   }
 
-  function sum(values) {
-    return values.reduce((t, v) => {
-      const q = +inputs[v].input.value || 0, line = q * v;
-      inputs[v].total.textContent = fmt(line);
-      inputs[v].total.classList.toggle("zero", line === 0);
+  const rowsOf = g => Object.values(inputs).filter(i => i.group === g);
+  function sum(g) {
+    return rowsOf(g).reduce((t, i) => {
+      const line = (+i.input.value || 0) * i.value;
+      i.total.textContent = fmt(line);
+      i.total.classList.toggle("zero", line === 0);
       return t + line;
     }, 0);
   }
 
   function update() {
-    const n = sum(NOTES), c = sum(COINS);
-    notesTotal.textContent = sNotes.textContent = fmt(n);
+    const [c, n, si] = GROUPS.map(sum);
     coinsTotal.textContent = sCoins.textContent = fmt(c);
-    sTotal.textContent = fmt(n + c);
+    notesTotal.textContent = sNotes.textContent = fmt(n);
+    siTotal.textContent = sSi.textContent = fmt(si);
+    sTotal.textContent = fmt(c + n + si);
     const data = {};
-    [...NOTES, ...COINS].forEach(v => { if (inputs[v].input.value) data[v] = inputs[v].input.value; });
+    Object.entries(inputs).forEach(([k, i]) => { if (i.input.value) data[k] = i.input.value; });
     localStorage.setItem(KEY, JSON.stringify(data));
   }
 
@@ -270,8 +282,7 @@
   addEventListener("beforeprint", () => { stampDate(); document.activeElement?.blur(); });
   stampDate();
 
-  build("coins", COINS);
-  build("notes", NOTES);
+  GROUPS.forEach(build);
   update();
 
   // Clear straight away and offer Undo for a few seconds, instead of an alert.
@@ -298,11 +309,12 @@
 
   copy.onclick = async () => {
     const lines = [`Cash count ${new Date().toLocaleDateString("en-GB")}`];
-    [...COINS, ...NOTES].forEach(v => {
-      const q = +inputs[v].input.value || 0;
-      if (q) lines.push(`${label(v)} x ${q} = ${fmt(q * v)}`);
+    // Walk the groups in screen order (object keys that look like numbers would sort smallest first).
+    GROUPS.flatMap(g => g.values.map(v => inputs[g.prefix + v])).forEach(i => {
+      const q = +i.input.value || 0;
+      if (q) lines.push(`${i.group.prefix ? "S&I " : ""}${label(i.value)} x ${q} = ${fmt(q * i.value)}`);
     });
-    lines.push(`Total Coins: ${sCoins.textContent}`, `Total Notes: ${sNotes.textContent}`, `Total Cash: ${sTotal.textContent}`);
+    lines.push(`Total Coins: ${sCoins.textContent}`, `Total Notes: ${sNotes.textContent}`, `Total S&I Notes: ${sSi.textContent}`, `Total Cash: ${sTotal.textContent}`);
     try { await navigator.clipboard.writeText(lines.join("\n")); copy.textContent = "Copied"; }
     catch { copy.textContent = "Couldn't Copy"; }
     setTimeout(() => copy.textContent = "Copy Summary", 1500);
