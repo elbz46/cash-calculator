@@ -182,8 +182,8 @@
     * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     html, body { background:#fff !important; color:#000 !important; }
     body { font-size:11.5pt; -webkit-font-smoothing:auto; }
-    /* A narrow, centred sheet: about 115 mm of the A4 width, so there's no wide empty gap in each row. */
-    main { max-width:115mm !important; margin:0 auto !important; padding:0 !important; }
+    /* A narrow, centred sheet: about 85 mm of the A4 width, so there's no wide empty gap in each row. */
+    main { max-width:85mm !important; margin:0 auto !important; padding:0 !important; }
     header { display:block; margin:0 0 12px; }
     h1 { font-size:24pt; }
     .print-date { display:block; margin:2px 0 0; font-size:10.5pt; }
@@ -194,9 +194,11 @@
     .slip { display:block !important; }
     .groups { display:block !important; }
     .group { margin:0 0 12px; break-inside:avoid; }
-    .slip-cols { color:#000; font-weight:600; padding:0 14px 4px; font-size:9.5pt; }
+    .slip-cols { color:#000; font-weight:600; font-size:9.5pt; }
     .cells { border:1px solid #c6c6c8; border-radius:12px; }
-    .slip-row { min-height:24px; padding:0 14px; }
+    .slip-row, .slip-cols { grid-template-columns:1fr 5rem 2.5rem; }
+    .slip-row { min-height:24px; padding:0 12px; }
+    .slip-cols { padding:0 12px 4px; }
     .slip-row.tot { background:var(--fill-2); }
     .slip-row.cash { font-size:14pt; min-height:30px; }
     .slip-row.empty .pounds, .slip-row.empty .pence { color:#000; }
