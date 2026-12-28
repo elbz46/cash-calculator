@@ -334,7 +334,12 @@
 
   // Install as an app and work offline.
   if ("serviceWorker" in navigator) {
-    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+        // Look for a newer version whenever the app is brought back to the front.
+        document.addEventListener("visibilitychange", () => { if (!document.hidden) reg.update(); });
+      }).catch(() => {});
+    });
   }
 </script>
 </body>

@@ -1,6 +1,6 @@
 // Offline support for Cash Calculator.
 // Bump VERSION whenever a file below changes, so phones pick up the new copy.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = `cash-calculator-${VERSION}`;
 const FILES = [
   "./",
@@ -32,7 +32,9 @@ self.addEventListener("fetch", event => {
   // The page itself: try the network first so updates show up, fall back to the saved copy offline.
   if (req.mode === "navigate") {
     event.respondWith(
-      fetch(req)
+      // no-cache: always check with the server, so a new version shows up straight away
+      // instead of the browser reusing its own copy for up to 10 minutes.
+      fetch(req, { cache: "no-cache" })
         .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); return res; })
         .catch(() => caches.match("./index.html"))
     );
