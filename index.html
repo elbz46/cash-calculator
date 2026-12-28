@@ -89,11 +89,6 @@
   .row input:focus { box-shadow:0 0 0 2px var(--accent); }
   .row:focus-within .type { color:var(--accent-text); }
   .total { text-align:right; font-variant-numeric:tabular-nums; }
-  /* S&I row: one amount in pounds rather than a count */
-  .row-si { grid-template-columns:1fr 7rem 1fr; }
-  .money { position:relative; display:block; }
-  .money > span { position:absolute; left:.6rem; top:50%; transform:translateY(-50%); color:var(--label-2); pointer-events:none; }
-  .money input { padding-left:1.4rem; }
   .total.zero { color:var(--label-2); }
 
   /* Floating glass bar: the controls layer, above the content */
@@ -172,8 +167,6 @@
     .group-head { color:#000; font-weight:600; padding:0 14px 4px; font-size:9.5pt; }
     .cells { border:1px solid #c6c6c8; border-radius:12px; }
     .row { min-height:28px; padding:0 14px; grid-template-columns:1fr 3.75rem 1fr; gap:.6rem; }
-    .row-si { grid-template-columns:1fr 6rem 1fr; }
-    .money > span { color:#000; }
     .row input {
       height:22px; border-radius:7px; background:var(--fill-2) !important; box-shadow:none !important;
       color:#000; -webkit-text-fill-color:#000;
@@ -210,7 +203,7 @@
       <div class="cells">
         <label class="row row-si">
           <span class="type">S&amp;I Notes</span>
-          <span class="money"><span aria-hidden="true">£</span><input id="siAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" enterkeyhint="next" aria-label="S&amp;I notes total in pounds"></span>
+          <input id="siAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0" enterkeyhint="next" aria-label="S&amp;I notes total in pounds">
           <span class="total zero" id="siLine">£0.00</span>
         </label>
       </div>
