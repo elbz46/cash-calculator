@@ -125,6 +125,8 @@
     .group-coins { grid-area:coins; }
     .group-notes { grid-area:notes; }
     .group-si { grid-area:si; }
+    .slip-coins { grid-area:coins; }
+    .slip-notes { grid-area:notes; }
     .bar { grid-area:bar; position:static; transform:none; width:auto; margin-top:0; }
     main { padding-bottom:2rem; }
   }
@@ -142,6 +144,31 @@
     .total.zero, .group-head, .split { color:var(--label); }
   }
   .print-date { display:none; }
+
+  /* Count / Slip switch (iOS segmented control) */
+  .seg { display:grid; grid-template-columns:1fr 1fr; gap:2px; padding:2px; margin:0 0 .875rem; border-radius:10px; background:var(--fill-2); }
+  .seg button {
+    min-height:36px; border:0; border-radius:8px; background:none; color:var(--label);
+    font:inherit; font-size:.9375rem; font-weight:500; cursor:pointer;
+  }
+  .seg button[aria-pressed="true"] { background:var(--bg-cell); font-weight:600; box-shadow:0 1px 4px rgba(0,0,0,.12); }
+  :root[data-theme="dark"] .seg button[aria-pressed="true"] { background:#636366; }
+  .seg button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+
+  /* Slip view: amounts in paying-in slip order, pounds and pence in separate columns */
+  .slip { display:none; }
+  body.slip-view .count { display:none; }
+  body.slip-view .slip { display:block; }
+  .slip-row { display:grid; grid-template-columns:1fr 6.5rem 2.75rem; align-items:center; min-height:40px; padding:0 1rem; position:relative; font-variant-numeric:tabular-nums; }
+  .slip-row + .slip-row::before { content:""; position:absolute; top:0; left:1rem; right:0; height:.5px; background:var(--separator); }
+  .slip-row .pounds { text-align:right; padding-right:12px; }
+  .slip-row .pence { padding-left:12px; border-left:.5px solid var(--separator); align-self:stretch; display:flex; align-items:center; }
+  .slip-row.empty .pounds, .slip-row.empty .pence { color:var(--label-2); }
+  .slip-row.tot { font-weight:700; }
+  .slip-row.cash { font-size:1.25rem; }
+  .slip-cols { display:grid; grid-template-columns:1fr 6.5rem 2.75rem; padding:0 1rem .375rem; font-size:.8125rem; color:var(--label-2); text-transform:uppercase; letter-spacing:.02em; }
+  .slip-cols span:nth-child(2) { text-align:right; padding-right:12px; }
+  .slip-cols span:nth-child(3) { padding-left:12px; text-transform:none; }
 
   /* Printing: the app's own look (light appearance, rounded panels, grey quantity boxes),
      with every piece of text solid black, whichever appearance is on screen. */
@@ -162,24 +189,17 @@
     .print-date { display:block; margin:2px 0 0; font-size:10.5pt; }
     .icon-btn, .actions { display:none !important; }
 
+    /* The printout is always the slip layout, whichever view is on screen. */
+    .seg, .count, .bar { display:none !important; }
+    .slip { display:block !important; }
     .groups { display:block !important; }
     .group { margin:0 0 12px; break-inside:avoid; }
-    .group-head { color:#000; font-weight:600; padding:0 14px 4px; font-size:9.5pt; }
+    .slip-cols { color:#000; font-weight:600; padding:0 14px 4px; font-size:9.5pt; }
     .cells { border:1px solid #c6c6c8; border-radius:12px; }
-    .row { min-height:28px; padding:0 14px; grid-template-columns:1fr 3.75rem 1fr; gap:.6rem; }
-    .row input {
-      height:22px; border-radius:7px; background:var(--fill-2) !important; box-shadow:none !important;
-      color:#000; -webkit-text-fill-color:#000;
-    }
-    .row:focus-within .type, .type, .total, .total.zero { color:#000; }
-
-    .bar {
-      position:static !important; transform:none !important; width:auto !important;
-      margin:4px 0 0; padding:12px 14px; border:1px solid #c6c6c8; border-radius:18px;
-      background:#fff !important; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none;
-      break-inside:avoid;
-    }
-    .split { color:#000; margin:2px 0 0; }
+    .slip-row { min-height:24px; padding:0 14px; }
+    .slip-row.tot { background:var(--fill-2); }
+    .slip-row.cash { font-size:14pt; min-height:30px; }
+    .slip-row.empty .pounds, .slip-row.empty .pence { color:#000; }
   }
 </style>
 </head>
@@ -190,16 +210,20 @@
     <p class="print-date" id="printDate"></p>
     <button id="theme" class="icon-btn" type="button"></button>
   </header>
+  <div class="seg" role="group" aria-label="View">
+    <button type="button" id="viewCount" aria-pressed="true">Count</button>
+    <button type="button" id="viewSlip" aria-pressed="false">Slip</button>
+  </div>
   <div class="groups">
-    <section class="group group-coins" aria-labelledby="coinsHead">
+    <section class="group group-coins count" aria-labelledby="coinsHead">
       <div class="group-head"><span id="coinsHead">Coins</span><span class="sub" id="coinsTotal">£0.00</span></div>
       <div class="cells" id="coins"></div>
     </section>
-    <section class="group group-notes" aria-labelledby="notesHead">
+    <section class="group group-notes count" aria-labelledby="notesHead">
       <div class="group-head"><span id="notesHead">Notes</span><span class="sub" id="notesTotal">£0.00</span></div>
       <div class="cells" id="notes"></div>
     </section>
-    <div class="group group-si">
+    <div class="group group-si count">
       <div class="cells">
         <label class="row row-si">
           <span class="type">S&amp;I Notes</span>
@@ -208,6 +232,14 @@
         </label>
       </div>
     </div>
+    <section class="group slip slip-coins" aria-labelledby="slipCoinsHead">
+      <div class="slip-cols"><span id="slipCoinsHead">Coins</span><span>£</span><span>p</span></div>
+      <div class="cells" id="slipCoins"></div>
+    </section>
+    <section class="group slip slip-notes" aria-labelledby="slipNotesHead">
+      <div class="slip-cols"><span id="slipNotesHead">Notes</span><span>£</span><span>p</span></div>
+      <div class="cells" id="slipNotes"></div>
+    </section>
     <div class="bar" role="region" aria-label="Totals">
       <div class="grand"><span>Total Cash</span><span id="sTotal" aria-live="polite">£0.00</span></div>
       <div class="split"><span>Coins <span id="sCoins">£0.00</span></span><span>Notes <span id="sNotes">£0.00</span></span><span>S&amp;I <span id="sSi">£0.00</span></span></div>
@@ -294,11 +326,42 @@
     siLine.textContent = sSi.textContent = fmt(si);
     siLine.classList.toggle("zero", si === 0);
     sTotal.textContent = fmt(c + n + si);
+    renderSlip(c, n, si);
     const data = {};
     Object.entries(inputs).forEach(([k, i]) => { if (i.input.value) data[k] = i.input.value; });
     if (siAmount.value) data.si = siAmount.value;
     localStorage.setItem(KEY, JSON.stringify(data));
   }
+
+  // Slip view: each line as it goes on the paying-in slip. Blank where there's nothing to write.
+  const slipLabel = (v, kind) => kind === "coins" ? (v >= 100 ? `£${v / 100} Coin` : `${v}p`) : `£${v / 100} Notes`;
+  function slipRow(name, pence, cls = "") {
+    const blank = !pence;
+    const pounds = Math.floor(pence / 100).toLocaleString("en-GB"), p = String(pence % 100).padStart(2, "0");
+    return `<div class="slip-row ${cls}${blank && !cls ? " empty" : ""}"><span>${name}</span><span class="pounds">${blank && !cls ? "" : pounds}</span><span class="pence">${blank && !cls ? "" : p}</span></div>`;
+  }
+  function renderSlip(c, n, si) {
+    const line = (g, v) => (+inputs[g.prefix + v].input.value || 0) * v;
+    const [coins, notes] = GROUPS;
+    slipCoins.innerHTML = coins.values.map(v => slipRow(slipLabel(v, "coins"), line(coins, v))).join("")
+      + slipRow("Total Coin", c, "tot");
+    slipNotes.innerHTML = notes.values.map(v => slipRow(slipLabel(v, "notes"), line(notes, v))).join("")
+      + slipRow("S&amp;I Notes", si)
+      + slipRow("Total Notes", n + si, "tot")
+      + slipRow("Total Cash", c + n + si, "tot cash");
+  }
+
+  // Count / Slip switch, remembered on this device.
+  const VIEW_KEY = "cash-calculator-view";
+  function setView(v) {
+    document.body.classList.toggle("slip-view", v === "slip");
+    viewCount.setAttribute("aria-pressed", v !== "slip");
+    viewSlip.setAttribute("aria-pressed", v === "slip");
+    localStorage.setItem(VIEW_KEY, v);
+  }
+  viewCount.onclick = () => setView("count");
+  viewSlip.onclick = () => setView("slip");
+  setView(localStorage.getItem(VIEW_KEY) || "count");
 
   // Printed sheets carry the date and time they were counted.
   function stampDate() {
